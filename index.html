@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Health Check by Mary</title>
+
+<style>
+
+/* GENERAL STYLES */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #e8f8f5, #f4f7fb);
+    color: #263238;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.container {
+    max-width: 520px;
+    margin: auto;
+}
+
+/* HEADER */
+
+header {
+    text-align: center;
+    padding: 35px 10px;
+}
+
+.logo {
+    font-size: 45px;
+    margin-bottom: 12px;
+}
+
+header h1 {
+    font-size: 32px;
+    color: #087f68;
+    font-weight: 800;
+    margin-bottom: 12px;
+}
+
+header p {
+    color: #607d8b;
+    font-size: 16px;
+}
+
+/* CARDS */
+
+.card {
+    background: white;
+    border-radius: 22px;
+    padding: 28px;
+    margin-bottom: 25px;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.07);
+}
+
+.card-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.card-title h2 {
+    color: #087f68;
+    font-size: 23px;
+}
+
+.icon {
+    font-size: 28px;
+}
+
+.instructions {
+    background: #effaf7;
+    border-left: 4px solid #18a689;
+    padding: 15px;
+    border-radius: 10px;
+    line-height: 1.7;
+    font-size: 14px;
+    margin-bottom: 22px;
+}
+
+/* PULSE SECTION */
+
+.timer {
+    text-align: center;
+    font-size: 38px;
+    font-weight: bold;
+    color: #087f68;
+    margin: 15px 0;
+}
+
+.timer-label {
+    text-align: center;
+    color: #78909c;
+    font-size: 13px;
+}
+
+.pulse-area {
+    text-align: center;
+    margin: 25px 0;
+}
+
+.pulse-btn {
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, #ff5277, #e91e63);
+    color: white;
+    font-size: 23px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 12px 30px rgba(233,30,99,0.3);
+    transition: transform 0.12s, box-shadow 0.2s;
+    touch-action: manipulation;
+    user-select: none;
+}
+
+.pulse-btn:active:not(:disabled) {
+    transform: scale(0.93);
+    box-shadow: 0 5px 15px rgba(233,30,99,0.3);
+}
+
+.pulse-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.tap-count {
+    text-align: center;
+    font-size: 18px;
+    margin: 18px 0;
+    font-weight: 600;
+}
+
+.tap-count span {
+    color: #e91e63;
+    font-size: 25px;
+}
+
+.start-btn {
+    width: 100%;
+    padding: 16px;
+    background: #087f68;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.start-btn:hover {
+    background: #066a57;
+}
+
+/* BMI FORM */
+
+.input-group {
+    margin-bottom: 20px;
+}
+
+.input-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 15px;
+    border: 2px solid #e0e8eb;
+    border-radius: 12px;
+    font-size: 17px;
+    outline: none;
+    transition: 0.2s;
+}
+
+.input-group input:focus {
+    border-color: #18a689;
+}
+
+.calculate-btn {
+    width: 100%;
+    background: #087f68;
+    color: white;
+    border: none;
+    padding: 17px;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.calculate-btn:hover {
+    background: #066a57;
+}
+
+/* RESULTS */
+
+.result {
+    margin-top: 25px;
+    padding: 22px;
+    border-radius: 15px;
+    text-align: center;
+    display: none;
+}
+
+.result h3 {
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
+.result-number {
+    font-size: 42px;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.result-category {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.result-description {
+    font-size: 13px;
+    margin-top: 12px;
+    line-height: 1.6;
+}
+
+/* HEALTH STATUS COLOURS */
+
+.green {
+    background: #e6f8ed;
+    color: #16803c;
+}
+
+.yellow {
+    background: #fff5d6;
+    color: #a66c00;
+}
+
+.red {
+    background: #ffe7e7;
+    color: #c62828;
+}
+
+/* HEALTH TIPS */
+
+.tips {
+    display: none;
+    margin-top: 20px;
+}
+
+.tips.show {
+    display: block;
+    animation: fadeIn 0.7s ease forwards;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.tip-box {
+    padding: 16px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.do {
+    background: #eefaf2;
+    border-left: 4px solid #27ae60;
+}
+
+.dont {
+    background: #fff0f0;
+    border-left: 4px solid #e74c3c;
+}
+
+.tip-box h4 {
+    margin-bottom: 8px;
+    font-size: 16px;
+}
+
+.do h4 {
+    color: #16803c;
+}
+
+.dont h4 {
+    color: #c62828;
+}
+
+/* RESET BUTTON */
+
+.reset-btn {
+    margin-top: 15px;
+    width: 100%;
+    padding: 13px;
+    color: #087f68;
+    background: white;
+    border: 2px solid #087f68;
+    border-radius: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.reset-btn:hover {
+    background: #effaf7;
+}
+
+/* DISCLAIMER */
+
+.disclaimer {
+    text-align: center;
+    background: #fff8e1;
+    border-radius: 12px;
+    padding: 18px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #795548;
+    margin-top: 20px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px 5px;
+    color: #78909c;
+    font-size: 13px;
+}
+
+/* MOBILE DESIGN */
+
+@media(max-width:480px) {
+
+    body {
+        padding: 12px;
+    }
+
+    header h1 {
+        font-size: 27px;
+    }
+
+    .card {
+        padding: 22px;
+    }
+
+    .pulse-btn {
+        width: 160px;
+        height: 160px;
+    }
+
+    .result-number {
+        font-size: 36px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- HEADER -->
+
+<header>
+
+    <div class="logo">❤️</div>
+
+    <h1>Health Check by Mary</h1>
+
+    <p>Check your heart rate and BMI in seconds.</p>
+
+</header>
+
+
+<!-- CARD 1: HEART RATE -->
+
+<div class="card">
+
+    <div class="card-title">
+        <span class="icon">💓</span>
+        <h2>Tap Pulse</h2>
+    </div>
+
+    <div class="instructions">
+        Find your pulse on your wrist or the side of your neck.
+        Press gently with two fingers, then tap the button
+        with every beat.
+
+        <br><br>
+
+        <strong>Tip:</strong>
+        Sit quietly for 5 minutes before checking your
+        resting heart rate. If using your neck, press
+        on one side only.
+    </div>
+
+    <p class="timer-label">TIME REMAINING</p>
+
+    <div class="timer" id="timer">15s</div>
+
+    <div class="pulse-area">
+
+        <button
+            class="pulse-btn"
+            id="pulseButton"
+            type="button"
+            disabled
+        >
+            ❤️<br>
+            TAP
+        </button>
+
+    </div>
+
+    <p class="tap-count">
+        Your Taps:
+        <span id="tapCount">0</span>
+    </p>
+
+    <button
+        class="start-btn"
+        id="startButton"
+        type="button"
+        onclick="startPulse()"
+    >
+        ▶ Start 15-Second Test
+    </button>
+
+    <!-- PULSE RESULT -->
+
+    <div
+        class="result"
+        id="pulseResult"
+        role="status"
+        aria-live="polite"
+    >
+
+        <h3>Your Estimated Heart Rate</h3>
+
+        <div
+            class="result-number"
+            id="heartRate"
+        ></div>
+
+        <div
+            class="result-category"
+            id="pulseCategory"
+        ></div>
+
+        <p
+            class="result-description"
+            id="pulseDescription"
+        ></p>
+
+    </div>
+
+    <!-- PULSE TIPS -->
+
+    <div class="tips" id="pulseTips">
+
+        <div class="tip-box do">
+
+            <h4>✅ Do</h4>
+
+            <p id="pulseDo"></p>
+
+        </div>
+
+        <div class="tip-box dont">
+
+            <h4>❌ Don't</h4>
+
+            <p id="pulseDont"></p>
+
+        </div>
+
+    </div>
+
+    <button
+        class="reset-btn"
+        type="button"
+        onclick="resetPulse()"
+    >
+        ↻ Reset Heart Rate
+    </button>
+
+</div>
+
+
+<!-- CARD 2: BMI -->
+
+<div class="card">
+
+    <div class="card-title">
+        <span class="icon">⚖️</span>
+        <h2>BMI Calculator</h2>
+    </div>
+
+    <div class="instructions">
+
+        Enter your weight and height to calculate
+        your Body Mass Index (BMI).
+
+        <br><br>
+
+        BMI is a screening guide for adults aged 20
+        and over, not a complete measure of health.
+
+    </div>
+
+    <form id="bmiForm">
+
+        <div class="input-group">
+
+            <label for="weight">
+                Weight (kg)
+            </label>
+
+            <input
+                type="number"
+                id="weight"
+                placeholder="e.g. 65"
+                min="1"
+                max="500"
+                step="any"
+                required
+            >
+
+        </div>
+
+        <div class="input-group">
+
+            <label for="height">
+                Height (cm)
+            </label>
+
+            <input
+                type="number"
+                id="height"
+                placeholder="e.g. 170"
+                min="50"
+                max="300"
+                step="any"
+                required
+            >
+
+        </div>
+
+        <button
+            class="calculate-btn"
+            type="submit"
+        >
+            Calculate My BMI
+        </button>
+
+    </form>
+
+    <!-- BMI RESULT -->
+
+    <div
+        class="result"
+        id="bmiResult"
+        role="status"
+        aria-live="polite"
+    >
+
+        <h3>Your Body Mass Index</h3>
+
+        <div
+            class="result-number"
+            id="bmiNumber"
+        ></div>
+
+        <div
+            class="result-category"
+            id="bmiCategory"
+        ></div>
+
+        <p
+            class="result-description"
+            id="bmiDescription"
+        ></p>
+
+    </div>
+
+    <!-- BMI TIPS -->
+
+    <div class="tips" id="bmiTips">
+
+        <div class="tip-box do">
+
+            <h4>✅ Do</h4>
+
+            <p id="bmiDo"></p>
+
+        </div>
+
+        <div class="tip-box dont">
+
+            <h4>❌ Don't</h4>
+
+            <p id="bmiDont"></p>
+
+        </div>
+
+    </div>
+
+    <button
+        class="reset-btn"
+        type="button"
+        onclick="resetBMI()"
+    >
+        ↻ Reset BMI
+    </button>
+
+</div>
+
+
+<!-- DISCLAIMER -->
+
+<div class="disclaimer">
+
+    ⚠️ <strong>Important Health Notice</strong>
+
+    <br><br>
+
+    This is for information only, not a medical diagnosis.
+
+    <br><br>
+
+    These tools are intended for adults.
+    Results are estimates and should not replace
+    professional medical advice.
+
+    <br><br>
+
+    If you have concerns about your health,
+    speak with a qualified healthcare professional.
+
+    Seek urgent medical help for chest pain,
+    severe difficulty breathing or fainting.
+
+</div>
+
+
+<!-- FOOTER -->
+
+<footer>
+
+    ❤️ Health Check by Mary
+
+    <br><br>
+
+    Made with care for better health awareness.
+
+</footer>
+
+</div>
+
+
+<script>
+
+/* =====================================
+   HEART RATE TAP COUNTER
+===================================== */
+
+let taps = 0;
+
+let pulseInterval = null;
+
+let pulseDeadline = 0;
+
+let pulseRunning = false;
+
+const pulseButton =
+    document.getElementById("pulseButton");
+
+const startButton =
+    document.getElementById("startButton");
+
+const timerDisplay =
+    document.getElementById("timer");
+
+const tapDisplay =
+    document.getElementById("tapCount");
+
+
+/* START PULSE TEST */
+
+function startPulse() {
+
+    clearInterval(pulseInterval);
+
+    taps = 0;
+
+    tapDisplay.textContent = "0";
+
+    timerDisplay.textContent = "15s";
+
+    // Hide previous results and tips
+
+    document.getElementById("pulseResult")
+        .style.display = "none";
+
+    document.getElementById("pulseTips")
+        .classList.remove("show");
+
+    pulseRunning = true;
+
+    pulseButton.disabled = false;
+
+    startButton.disabled = true;
+
+    startButton.textContent =
+        "Test in Progress...";
+
+    // Record the countdown using a monotonic clock
+
+    pulseDeadline = performance.now() + 15000;
+
+    pulseInterval = setInterval(updatePulseTimer, 50);
+
+}
+
+
+/* COUNT EACH HEARTBEAT TAP */
+
+pulseButton.addEventListener("click", function() {
+
+    if (!pulseRunning) {
+        return;
+    }
+
+    // Ignore taps after the 15-second deadline
+
+    if (performance.now() >= pulseDeadline) {
+        finishPulse();
+        return;
+    }
+
+    taps++;
+
+    tapDisplay.textContent = taps;
+
+});
+
+
+/* UPDATE TIMER */
+
+function updatePulseTimer() {
+
+    if (!pulseRunning) {
+        return;
+    }
+
+    const remaining =
+        Math.max(0, pulseDeadline - performance.now());
+
+    const seconds =
+        Math.ceil(remaining / 1000);
+
+    timerDisplay.textContent = seconds + "s";
+
+    if (remaining <= 0) {
+
+        finishPulse();
+
+    }
+
+}
+
+
+/* FINISH TEST */
+
+function finishPulse() {
+
+    if (!pulseRunning) {
+        return;
+    }
+
+    pulseRunning = false;
+
+    clearInterval(pulseInterval);
+
+    pulseInterval = null;
+
+    pulseButton.disabled = true;
+
+    timerDisplay.textContent = "0s";
+
+    startButton.disabled = false;
+
+    startButton.textContent =
+        "▶ Start New Test";
+
+    calculateHeartRate();
+
+}
+
+
+/* CALCULATE HEART RATE */
+
+function calculateHeartRate() {
+
+    // 15-second count multiplied by 4
+
+    const bpm = taps * 4;
+
+    const result =
+        document.getElementById("pulseResult");
+
+    const tips =
+        document.getElementById("pulseTips");
+
+    const category =
+        document.getElementById("pulseCategory");
+
+    const description =
+        document.getElementById("pulseDescription");
+
+    const doTip =
+        document.getElementById("pulseDo");
+
+    const dontTip =
+        document.getElementById("pulseDont");
+
+    document.getElementById("heartRate")
+        .textContent = bpm + " BPM";
+
+    // Remove previous colours
+
+    result.className = "result";
+
+    // No taps: do not falsely label as low heart rate
+
+    if (taps === 0) {
+
+        result.classList.add("yellow");
+
+        category.textContent = "No Pulse Recorded";
+
+        description.textContent =
+            "No taps were recorded. Please repeat the test.";
+
+        doTip.textContent =
+            "Find a steady pulse before starting again.";
+
+        dontTip.textContent =
+            "Don't treat zero taps as a zero heart rate.";
+
+    }
+
+    // LOW HEART RATE
+
+    else if (bpm < 60) {
+
+        result.classList.add("yellow");
+
+        category.textContent = "Low Heart Rate";
+
+        description.textContent =
+            "Your estimated resting heart rate is below " +
+            "the typical adult range of 60–100 BPM. " +
+            "This can be normal for some people.";
+
+        doTip.textContent =
+            "Rest, repeat your measurement and consult " +
+            "a healthcare professional if your resting " +
+            "rate is repeatedly low or you have symptoms.";
+
+        dontTip.textContent =
+            "Don't panic over one reading or change " +
+            "prescribed medicines without medical advice.";
+
+    }
+
+    // NORMAL HEART RATE
+
+    else if (bpm <= 100) {
+
+        result.classList.add("green");
+
+        category.textContent = "Normal Heart Rate";
+
+        description.textContent =
+            "Your estimated heart rate is within the " +
+            "typical adult resting range of 60–100 BPM.";
+
+        doTip.textContent =
+            "Maintain healthy activities, stay hydrated " +
+            "and get adequate rest.";
+
+        dontTip.textContent =
+            "Don't assume a normal number rules out " +
+            "every heart problem.";
+
+    }
+
+    // HIGH HEART RATE
+
+    else {
+
+        result.classList.add("red");
+
+        category.textContent = "High Heart Rate";
+
+        description.textContent =
+            "Your estimated heart rate is above the " +
+            "typical adult resting range of 60–100 BPM.";
+
+        doTip.textContent =
+            "Sit quietly and check again. Seek medical " +
+            "advice if your resting rate remains high.";
+
+        dontTip.textContent =
+            "Don't ignore a repeatedly high resting " +
+            "pulse or symptoms such as dizziness " +
+            "or shortness of breath.";
+
+    }
+
+    // Show result
+
+    result.style.display = "block";
+
+    // Show personalised tips with fade-in
+
+    tips.classList.remove("show");
+
+    void tips.offsetWidth;
+
+    tips.classList.add("show");
+
+}
+
+
+/* RESET PULSE */
+
+function resetPulse() {
+
+    clearInterval(pulseInterval);
+
+    pulseInterval = null;
+
+    pulseRunning = false;
+
+    pulseDeadline = 0;
+
+    taps = 0;
+
+    tapDisplay.textContent = "0";
+
+    timerDisplay.textContent = "15s";
+
+    pulseButton.disabled = true;
+
+    startButton.disabled = false;
+
+    startButton.textContent =
+        "▶ Start 15-Second Test";
+
+    document.getElementById("pulseResult")
+        .style.display = "none";
+
+    document.getElementById("pulseTips")
+        .classList.remove("show");
+
+}
+
+
+
+/* =====================================
+   BMI CALCULATOR
+===================================== */
+
+document.getElementById("bmiForm")
+    .addEventListener("submit", function(event) {
+
+        event.preventDefault();
+
+        calculateBMI();
+
+    });
+
+
+function calculateBMI() {
+
+    const weight =
+        parseFloat(document.getElementById("weight").value);
+
+    const heightCm =
+        parseFloat(document.getElementById("height").value);
+
+    // Validate the inputs
+
+    if (
+        !Number.isFinite(weight) ||
+        !Number.isFinite(heightCm) ||
+        weight < 1 ||
+        weight > 500 ||
+        heightCm < 50 ||
+        heightCm > 300
+    ) {
+
+        alert(
+            "Please enter a valid weight from 1 to 500 kg " +
+            "and height from 50 to 300 cm."
+        );
+
+        return;
+
+    }
+
+    // Convert centimetres to metres
+
+    const heightM = heightCm / 100;
+
+    // BMI = weight / height squared
+
+    const bmi =
+        weight / (heightM * heightM);
+
+    const result =
+        document.getElementById("bmiResult");
+
+    const tips =
+        document.getElementById("bmiTips");
+
+    const category =
+        document.getElementById("bmiCategory");
+
+    const description =
+        document.getElementById("bmiDescription");
+
+    const doTip =
+        document.getElementById("bmiDo");
+
+    const dontTip =
+        document.getElementById("bmiDont");
+
+    document.getElementById("bmiNumber")
+        .textContent = bmi.toFixed(1);
+
+    // Clear previous colour
+
+    result.className = "result";
+
+
+    /* UNDERWEIGHT */
+
+    if (bmi < 18.5) {
+
+        result.classList.add("yellow");
+
+        category.textContent = "Underweight";
+
+        description.textContent =
+            "Your BMI is below the standard healthy " +
+            "adult range of 18.5–24.9.";
+
+        doTip.textContent =
+            "Choose balanced, nourishing meals and " +
+            "speak with a healthcare professional " +
+            "about your weight if concerned.";
+
+        dontTip.textContent =
+            "Don't skip meals or follow restrictive " +
+            "diets without appropriate advice.";
+
+    }
+
+
+    /* NORMAL WEIGHT */
+
+    else if (bmi < 25) {
+
+        result.classList.add("green");
+
+        category.textContent = "Normal Weight";
+
+        description.textContent =
+            "Your BMI falls within the standard " +
+            "healthy adult weight category.";
+
+        doTip.textContent =
+            "Continue eating balanced meals, being " +
+            "physically active and getting enough sleep.";
+
+        dontTip.textContent =
+            "Don't rely on BMI alone to judge " +
+            "your overall health.";
+
+    }
+
+
+    /* OVERWEIGHT */
+
+    else if (bmi < 30) {
+
+        result.classList.add("yellow");
+
+        category.textContent = "Overweight";
+
+        description.textContent =
+            "Your BMI is within the standard " +
+            "adult overweight category.";
+
+        doTip.textContent =
+            "Focus on balanced nutrition, enjoyable " +
+            "physical activity and sustainable habits.";
+
+        dontTip.textContent =
+            "Don't use extreme diets, skip meals " +
+            "or feel pressured to lose weight rapidly.";
+
+    }
+
+
+    /* OBESE */
+
+    else {
+
+        result.classList.add("red");
+
+        category.textContent = "Obese";
+
+        description.textContent =
+            "Your BMI is 30 or above, within the " +
+            "adult obesity category. BMI is a " +
+            "screening measurement, not a diagnosis.";
+
+        doTip.textContent =
+            "Speak with a healthcare professional " +
+            "about individual health risks and " +
+            "supportive, realistic lifestyle changes.";
+
+        dontTip.textContent =
+            "Don't begin extreme weight-loss plans " +
+            "or take weight-loss medicines without " +
+            "appropriate medical guidance.";
+
+    }
+
+    // Show BMI result
+
+    result.style.display = "block";
+
+    // Trigger smooth tips animation
+
+    tips.classList.remove("show");
+
+    void tips.offsetWidth;
+
+    tips.classList.add("show");
+
+}
+
+
+/* RESET BMI */
+
+function resetBMI() {
+
+    document.getElementById("bmiForm").reset();
+
+    document.getElementById("bmiResult")
+        .style.display = "none";
+
+    document.getElementById("bmiTips")
+        .classList.remove("show");
+
+}
+
+</script>
+
+</body>
+</html>
